@@ -40,5 +40,5 @@ g++ $FLAGS $INC ../reverify/tools/export_circuits.cpp -o export_circuits
 
 ## License
 
-`caterpillar/` keeps the original MIT license (`caterpillar/LICENSE`).
-Everything else in this repository is also released under the MIT license.
+- `caterpillar/` keeps its original MIT license (`caterpillar/LICENSE`, EPFL). The libraries vendored under `caterpillar/lib/` are as shipped by upstream caterpillar, each under its own license (mostly MIT; see the file headers).
+- Everything else in this repository is MIT licensed (`LICENSE`).
