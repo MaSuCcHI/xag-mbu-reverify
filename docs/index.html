@@ -117,7 +117,7 @@ footer { border-top:1px solid var(--line); color:var(--muted); font-size:.86em; 
 But I always had a nagging feeling that the code had bugs in it.<br>
 These days having AI write code for you is pretty normal, so I thought: while I'm re-checking it, maybe an LLM can also squeeze some interesting results out of circuit optimization? And I gave it a try.</p>
 <p>The results weren't as good as I hoped, but as a grown-up's summer-vacation project it was a lot of fun.</p>
-<p>I'm sure some of my understanding of quantum circuit synthesis is wrong or rough, so please go easy on me. (That said, if you spot mistakes, I'd like to hear about them and fix them.)</p>
+<p>I'm sure some of my understanding of quantum circuit synthesis is wrong or rough, so please go easy on me. (If you spot mistakes, though, I'd like to hear about them and fix them.)</p>
 <p>A note on language: I'm Japanese and this post was originally written in Japanese. The English version was translated with help from an LLM.</p>
 <h2 id="s2">What the thesis did</h2>
 <p>First, a quick summary of what the thesis was about.</p>
@@ -131,17 +131,17 @@ A classical AND doesn't let you tell what the inputs were when the output is 0, 
 <ul><li>Qubit count: what I wanted to reduce</li><li>T-count: the number of T gates</li><li>T-depth: the number of layers of T gates that can't run in parallel. A rough proxy for run time</li></ul>
 <p>The T gate is the troublemaker here. It is an expensive operation.<br>
 On an error-corrected quantum computer, Clifford gates such as CNOT, H and CZ are relatively cheap, but a T gate can't be executed directly. You make a special state called a magic state somewhere else and consume it to apply the gate. The factories that make magic states take up a lot of space and time, so the cost of a quantum circuit is usually measured by its number of T gates.</p>
-<p>How expensive is it? Here's what I found:</p>
+<p>I looked up how expensive it is:</p>
 <ul><li>Around 2021, when I wrote the thesis, the common understanding was that a T gate costs a few hundred times a Clifford gate. The 2017 review by Campbell et al. puts it at about that</li><li>But in 2019 Litinski reworked how factories are built and estimated that the factory part alone can come down to a few to about ten times a logical CNOT depending on conditions, and to about one logical CNOT in extreme settings (I didn't know this at the time...)</li><li>In 2024 Gidney et al. at Google proposed magic state cultivation. Reportedly a magic state now costs about one CNOT of the same reliability, and a full T gate about two CNOTs</li></ul>
 <p>The numbers vary a lot with how you estimate them, but T has gotten much cheaper in five years. It's still more expensive than a Clifford gate, though, so reducing T is still the baseline.</p>
 <p>There are also metrics I didn't see much five years ago. They come up later in this post, so here they are:</p>
-<ul><li>M-depth: the number of layers of measurements. Each next step waits for a measurement result, so this affects waiting time</li><li>Spacetime volume: number of qubits × run time. How much space and time you use</li><li>Active Volume: <a href="https://arxiv.org/abs/2211.15465">a concept Litinski and coworkers proposed in 2022</a>. It counts only the volume that is actually doing computation</li></ul>
+<ul><li>M-depth: the number of layers of measurements. Each next step waits for a measurement result, so this affects waiting time</li><li>Spacetime volume: number of qubits × run time. How much space and time you use</li><li>Active Volume: <a href="https://arxiv.org/abs/2211.15465">a concept Litinski and coworkers proposed in 2022</a>. It counts only the volume that is doing computation</li></ul>
 <p>This time I estimated them like this. (All of these are simple formulas I wrote for this project, not numbers from real hardware.)</p>
 <ul><li>M-depth: how many "measure, look at the result, correct" steps are chained. Each step costs the time it takes for the measurement result to come back (the reaction time), so more steps means slower</li><li>Run time and spacetime volume: I set one layer of T gates to 10 µs and the reaction time to 1, 10 or 50 µs, computed the time to run the circuit in dependency order, and multiplied it by the number of qubits to get the spacetime volume. There is also a version where each CZ correction takes 10 µs and they run one after another. The spacetime volume later in this post is that version</li><li>Active Volume: the idle time of qubits that aren't doing anything is not counted, and a fixed size per operation is summed up. Here I used 35 per AND (with magic state factories) or 20 (with cultivation), 2 per CNOT, and 1 per CZ and per measurement</li></ul>
 <h3 id="s4">Computing and uncomputing an AND</h3>
 <p>If you build a quantum circuit from a logic network made of only ANDs and XORs (an XAG, XOR-AND-Inverter Graph), each AND needs one ancilla qubit, and computing an AND takes four T gates.</p>
 <figure><img src="images/fig_and_compute_4t.png" alt="Computing an AND (4 T gates)" loading="lazy"><figcaption>Computing an AND (4 T gates)</figcaption></figure>
-<p>For the uncomputation, it turns out there's a trick. With <a href="https://arxiv.org/abs/1709.06648">Gidney's method (2018)</a>, all you need is a measurement and a correction with one CZ gate. No T gates.</p>
+<p>For the uncomputation, there's a trick. With <a href="https://arxiv.org/abs/1709.06648">Gidney's method (2018)</a>, all you need is a measurement and a correction with one CZ gate. No T gates.</p>
 <figure><img src="images/fig_and_uncompute_mbu.png" alt="Uncomputing an AND with a measurement (no T gates)" loading="lazy"><figcaption>Uncomputing an AND with a measurement (no T gates)</figcaption></figure>
 <h3 id="s5">What the thesis proposed</h3>
 <p>The goal of the thesis was to reduce ancilla qubits while adding as few T gates as possible. To do that, I extended Gidney's method and did these two things:</p>
@@ -184,10 +184,10 @@ As I suspected, it pointed out several bugs...</p>
 <p>So the bugs I'd been worried about were really there lol</p>
 <h2 id="s7">Ideas I tried</h2>
 <p>Fixing the program was a given, but I also tried a bunch of ideas I had mentioned in the thesis but couldn't build back then for lack of time and skill, discussing them with the LLM as I went.<br>
-(Honestly, these discussions were what I learned the most from this time.)</p>
+(These discussions were what I learned the most from this time.)</p>
 <h3 id="s8">Don't force grouping on the critical path</h3>
 <p>Grouped uncomputation has to wait from the measurement until the CZ corrections, so it can make the T-depth longer.<br>
-So I made it compute, from the logic graph, when each node's value is needed, by when it has to be made, and when it's safe to release.<br>
+To avoid that, I made it compute, from the logic graph, when each node's value is needed, by when it has to be made, and when it's safe to release.<br>
 Concretely, for each node it takes the earliest and latest possible times (ASAP/ALAP), gets the slack from them, delays synthesis of nodes with slack, and doesn't group on the critical path where there is no slack. The aim is to group only where it doesn't make the critical path worse.<br>
 (For grouped XORs, it also tracks the grouped contents as a quadratic expression and computes the CZ corrections needed at measurement time from it.)</p>
 <figure><img src="images/fig_idea_slack_en.svg" alt="Don&#x27;t force grouping on the critical path" loading="lazy"><figcaption>Don&#x27;t force grouping on the critical path</figcaption></figure>
@@ -218,17 +218,17 @@ We went back and forth about 99 times, and when I had the LLM run a critical-rev
 <p>(All numbers in the table were later recounted with a separate implementation.)</p>
 <p>There are two reasons it finally settled at 0%.</p>
 <p>The first is the comparison. If you take the thesis method and remove only the "group XORs and uncompute together" part, so each AND is just released as soon as it's used up (I'll call this Eager), the difference almost disappears.<br>
-In other words, the qubit savings came mainly from the second idea, "release immediately and reuse," and XOR grouping was adding almost nothing on top.</p>
+The qubit savings came mainly from the second idea, "release immediately and reuse," and XOR grouping was adding almost nothing on top.</p>
 <p>The second is that comparators and MUX circuits can be rewritten from two ANDs into one. Once you do that, there's nothing left to group with in the first place.<br>
 For a 32-bit comparator, for example, the thesis method (keeping two ANDs) gives 97 qubits and 252 T gates. Rewriting to a single AND and building it with Eager gives 96 qubits and 128 T gates. About the same qubits, half the T... At that point grouping XORs is pretty much pointless.</p>
 <p>But when the numbers change this many times, you start doubting whether the evaluation code itself is right. Honestly, I wasn't sure I could trust any of it.</p>
 <h2 id="s15">Recounting with a separate implementation</h2>
-<p>So I built a way to recount, separate from the evaluation code:</p>
+<p>I built a way to recount, separate from the evaluation code:</p>
 <ol><li>Export the synthesized circuits as QASM (a text format for quantum circuits)</li><li>Read them with a separately written Python script and count qubits, T gates, CNOTs and measurements</li><li>Check by simulation that each circuit computes the right function and returns its ancillas to 0 (small circuits with a state vector, down to the phase; large circuits by checking each measurement's phase correction one by one)</li></ol>
 <p>I counted 636 circuits in total, and all of them matched.<br>
 The 7,328 places in the large circuits that use grouped uncomputation all had correct phase corrections, too.</p>
 <p>Thinking the checker might just be too lenient, I also tried circuits with one correction CZ removed and with an extra Z added, and it caught them properly.</p>
-<p>So the evaluation code's numbers were right.</p>
+<p>The evaluation code's numbers were right.</p>
 <h2 id="s16">Summary of the re-verification</h2>
 <p>Now that I knew the evaluation code's numbers were right, I looked again at what the thesis's "up to about 60% fewer ancillas" was made of, using cavlc, the circuit with the biggest reduction.</p>
 <div class="table"><table><thead><tr><th>Synthesis method</th><th>Qubits</th><th>T-count</th><th>T-depth</th></tr></thead><tbody>
@@ -236,15 +236,15 @@ The 7,328 places in the large circuits that use grouped uncomputation all had co
 <tr><td>Eager (just release immediately and reuse)</td><td>136</td><td>1576</td><td>160</td></tr>
 <tr><td>Thesis method (+ grouped XOR release)</td><td>135</td><td>1576</td><td>153</td></tr></tbody></table></div>
 <p>All values are from the rewritten code and were recounted with the separate implementation.</p>
-<p>It goes from 405 to 135 without increasing T-count, so the thesis's goal, "reduce ancillas without increasing T," was actually achieved. The trade-off is a longer T-depth, which I also wrote about in the thesis at the time.</p>
+<p>It goes from 405 to 135 without increasing T-count, so the thesis's goal, "reduce ancillas without increasing T," was achieved. The trade-off is a longer T-depth, which I also wrote about in the thesis at the time.</p>
 <p>Looking inside, though, almost all of the drop from 405 to 136 came from the second idea, "release each AND as soon as it's used up and reuse it."<br>
 The XOR grouping I thought was the main idea contributed only the step from 136 to 135, one qubit...</p>
-<p>By the way, caterpillar has had a strategy named "eager" since 2019. So I wondered whether the second idea was already existing work too, and read the code. It turned out to be quite different:</p>
+<p>caterpillar has had a strategy named "eager" since 2019. So I wondered whether the second idea was already existing work too, and read the code. It turned out to be quite different:</p>
 <ul><li>caterpillar's eager only starts uncomputing when an output has been computed. Values that are no longer needed partway through are held until it reaches an output</li><li>It also uses a new ancilla for every XOR</li></ul>
-<p>For a circuit like the 32-bit comparator, which has a single output at the very end, almost nothing gets released along the way. When I actually compared them, caterpillar's eager used 189 qubits, and the thesis approach (write XORs into existing qubits, release each AND by measurement right when it's used up) used 127 qubits (without the XOR grouping).</p>
-<p>So I think "release immediately and reuse" was not in caterpillar's existing strategies, and it's the part of the thesis that really worked.</p>
+<p>For a circuit like the 32-bit comparator, which has a single output at the very end, almost nothing gets released along the way. When I compared them, caterpillar's eager used 189 qubits, and the thesis approach (write XORs into existing qubits, release each AND by measurement right when it's used up) used 127 qubits (without the XOR grouping).</p>
+<p>I think "release immediately and reuse" was not in caterpillar's existing strategies, and it's the part of the thesis that worked.</p>
 <h2 id="s17">Small wins for the proposed method</h2>
-<p>That said, not everything disappeared. On some EPFL circuits, even after reducing the AND count, grouped uncomputation still saved a few qubits. At first I saw −5.5% on sin, −1.7% on voter, and −1.1% on sqrt, with no increase in T.</p>
+<p>Not everything disappeared, though. On some EPFL circuits, even after reducing the AND count, grouped uncomputation still saved a few qubits. At first I saw −5.5% on sin, −1.7% on voter, and −1.1% on sqrt, with no increase in T.</p>
 <p>To check whether this really holds, I ran the same comparison after an optimization that reduces the AND count further. Another problem turned up here.</p>
 <h3 id="s18">The optimization was breaking circuits</h3>
 <p>The heavy optimization code the LLM wrote didn't work as is.<br>
@@ -252,7 +252,7 @@ After I got it running, the AND count of sin dropped from 2603 to 1823. 30% fewe
 <p>Before celebrating, I checked all inputs exhaustively (2^24 of them), and all 24 outputs differed from the original circuit...</p>
 <p>I changed it to apply the optimization steps one at a time, check each time that it's still the same function as the original, and keep only the ones that are. With that, sin goes from 2603 to 1993. I verified exhaustively that this one computes the same function.</p>
 <h3 id="s19">Trading for CZs</h3>
-<p>Comparing on the optimized sin, the qubit reduction grew to about −10%. But here's what's inside:</p>
+<p>Comparing on the optimized sin, the qubit reduction grew to about −10%. But look at the breakdown:</p>
 <div class="table"><table><thead><tr><th></th><th>T-count</th><th>CZ corrections</th><th>Qubits</th></tr></thead><tbody>
 <tr><td>Eager</td><td>7,972</td><td>1,972</td><td>1,990</td></tr>
 <tr><td>Thesis method</td><td>7,972</td><td>58,998</td><td>1,782</td></tr></tbody></table></div>
@@ -262,14 +262,14 @@ Still, with the surface code on superconducting hardware, a single CZ should tak
 <figure><img src="images/fig_cz_sweep_sin_en.svg" alt="Qubit change and CZ count on sin for each CZ cap" loading="lazy"><figcaption>Qubit change and CZ count on sin for each CZ cap</figcaption></figure>
 <p>Capping CZs at 16 per measurement made the gain on sin disappear, and it used more qubits than Eager.<br>
 On voter, cavlc, div and square, adding a few percent to about 50% more CZs reduces qubits by 1–4%. That's about all the gain there is.</p>
-<p>So I think this method only wins on a machine where logical qubits are the scarcest resource and CZs are nearly free.<br>
-This apparently depends a lot on the type of quantum computer, so here's a rough summary of what I found. (I haven't been able to follow five years of progress, so apologies if any of it is wrong.)</p>
+<p>My guess is that this method only wins on a machine where logical qubits are the scarcest resource and CZs are nearly free.<br>
+This apparently depends a lot on the type of quantum computer, so I put a rough summary of what I found below. (I haven't been able to follow five years of progress, so apologies if any of it is wrong.)</p>
 <div class="table"><table><thead><tr><th>Platform</th><th>How qubits connect</th><th>How CZ between logical qubits is done</th></tr></thead><tbody>
 <tr><td>Superconducting (Google, IBM, etc.)</td><td>Fixed on the chip, nearest neighbors only</td><td>Lattice surgery connects them. Takes roughly code-distance rounds of error correction each time, and needs space in between</td></tr>
 <tr><td>Neutral atoms (QuEra, Atom Computing, etc.)</td><td>Atoms are held by lasers and can be moved</td><td>Move a whole logical-qubit block next to another and apply CZ to all the physical qubits at once (transversal CZ). Easy to do many pairs in parallel</td></tr>
 <tr><td>Trapped ions (Quantinuum, etc.)</td><td>Ions are shuttled and rearranged, so any pair can connect</td><td>Like neutral atoms, transversal CNOT/CZ between code blocks is possible</td></tr></tbody></table></div>
 <p>Roughly speaking, superconducting machines have fast cycles, but CZ between logical qubits is heavy and hard to parallelize. Neutral atoms and trapped ions can apply CZ in one shot and parallelize it easily, but moving atoms or ions makes each operation slow. Some estimates say a transversal CNOT on neutral atoms is 10–100× slower in wall-clock time than lattice surgery.</p>
-<p>The XOR grouping here trades fewer qubits for tens of thousands more CZs, so on superconducting hardware those CZs pile straight onto the run time. On neutral atoms or trapped ions, the cost grows less with the number of CZs, so the qubit savings could win. But given that the operations themselves are slow and CZs on the same qubit can't run in parallel, honestly you can't tell whether it really pays off without estimating with real hardware numbers.</p>
+<p>The XOR grouping here trades fewer qubits for tens of thousands more CZs, so on superconducting hardware those CZs pile straight onto the run time. On neutral atoms or trapped ions, the cost grows less with the number of CZs, so the qubit savings could win. But given that the operations themselves are slow and CZs on the same qubit can't run in parallel, you can't tell whether it pays off without estimating with real hardware numbers.</p>
 <p>At least for superconducting setups, I decided there's almost no chance it wins, and the final code has this disabled by default.</p>
 <h2 id="s20">Was it new as of 2021?</h2>
 <p>After all this, I also wondered whether the method was even new at the time, so I looked into it a bit.<br>
@@ -278,16 +278,16 @@ This is only as far as I could find. (It's not a proper survey.)</p>
 The thesis's "group XORs and uncompute together" is the quadratic case of that. The correction is just CZs precisely because it's quadratic, so I think it's hard to call that alone new.</p>
 <p>On the other hand, I couldn't find a paper from 2021 or earlier that evaluated, as a synthesis algorithm for XAGs, releasing each AND by measurement as soon as it's used up and reusing it to reduce qubits without increasing T.<br>
 Meuli et al.'s 2019 work, also from EPFL, reduces qubits too, but without measurements, so T goes up. However, something effectively equivalent may already have been happening inside language toolchains, like Q#'s measurement-based AND, so I can't say for sure.</p>
-<p>By the way, if T is now down to about two CNOTs, I did briefly wonder whether this research is meaningless now.<br>
-Here's how I see it:</p>
+<p>If T is now down to about two CNOTs, I did briefly wonder whether this research is meaningless now.<br>
+My take:</p>
 <ul><li>Release immediately and reuse: release by measurement uses no T at all, so cheaper T doesn't hurt it. If anything, the cheaper T gets, the more qubit count matters relatively, so I think it still makes sense</li><li>XOR grouping: it trades fewer qubits for a lot more CZs, so the smaller the gap between T and CNOT, the more the cost stands out</li></ul>
 <p>Also, in November 2026 a paper called MBUndo came out that automatically replaces uncomputation in arbitrary quantum circuits with measurements. Its goal is to reduce T, which is a bit different from the thesis, which wanted to reduce qubits.</p>
 <h2 id="s21">What I thought after doing this</h2>
 <p>A few notes, including some regrets.</p>
 <p>The best thing I did was recount with a separate implementation. Running the same code again just gives you the same numbers, so that alone isn't verification. This time, thanks to the recount, I could confirm the evaluation code's numbers were right.</p>
 <p>The regret is that I didn't evaluate the two parts of the proposal separately. In the thesis I only looked at "60% fewer overall compared with Bennett-style," so I never noticed that the XOR grouping I considered the main idea barely did anything. Comparing against a version without XOR grouping would have shown it...</p>
-<p>With optimization, you really have to check that it's still the same function. The sin circuit I was happy about at 30% fewer ANDs had every output wrong.</p>
-<p>As for the LLM, taking its "I checked it" at face value is still scary. That said, the final numbers were right, so my impression is that it's quite usable as long as you can verify things some other way.</p>
+<p>With optimization, you have to check that it's still the same function. The sin circuit I was happy about at 30% fewer ANDs had every output wrong.</p>
+<p>As for the LLM, taking its "I checked it" at face value is still scary. Still, the final numbers were right, so my impression is that it's quite usable as long as you can verify things some other way.</p>
 <h2 id="s22">Reproduction and limitations</h2>
 <p>The code and scripts are at <a href="https://github.com/MaSuCcHI/xag-mbu-reverify">github.com/MaSuCcHI/xag-mbu-reverify</a>. Roughly:</p>
 <ul><li><code>caterpillar/</code>: the rebuilt caterpillar. Contains the thesis method (<code>proposal2_mapping_strategy.hpp</code>) and the evaluation command (<code>caterpillar_eval</code>)</li><li><code>reverify/tools/</code>: C++ tools to export circuits as QASM, reproduce the 2021 T-counting, and run the AND-count optimization</li><li><code>reverify/scripts/</code>: Python scripts for recounting (circuit recount, state-vector checks, exhaustive equivalence checks, etc.) and shell scripts to run them in bulk</li><li><code>reverify/results/</code>: the raw data behind the numbers in this post</li></ul>
@@ -309,7 +309,7 @@ g++ $FLAGS $INC ../reverify/tools/export_circuits.cpp -o export_circuits</code><
 <p>My hope that an LLM might produce interesting results didn't pan out, but I finally found out what the old bugs were after five years and got to try the ideas I couldn't finish back then, so it was plenty of fun as a grown-up's summer project. I feel like most of that nagging feeling is gone now.</p>
 <p>The part that might have been new was the release-and-reuse one, but I don't think the undergrad me had the skills to push the implementation and evaluation further from there. (Well, I'll tell myself it was good enough for a 2021 undergraduate thesis.)</p>
 <p>If I'd had an LLM like today's back then, I think even undergrad me could have gotten as far as I did this time. But I'd also have found out early that it doesn't lead to big improvements, so I might have cut my losses and moved to a different topic.</p>
-<p>For undergrad and master's theses these days, implementing and verifying things must be much easier thanks to LLMs. On the flip side, finding interesting ideas and topics probably got harder. I wonder what labs are actually like now.</p>
+<p>For undergrad and master's theses these days, implementing and verifying things must be much easier thanks to LLMs. But finding interesting ideas and topics probably got harder. I wonder what labs are like now.</p>
 <p>I'm sure there are plenty of mistakes and gaps in my explanations, so if anything bothers you, feel free to open an issue on the GitHub repo.</p>
 <p>That's all. Thanks for reading!</p>
 </article>
