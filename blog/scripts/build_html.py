@@ -19,12 +19,6 @@ CSS = """
   --code:#f3f1ec; --accent:#3b5bdb; --accent-soft:#e8ecfd; --link:#2f4fc7;
   --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 24px rgba(0,0,0,.06);
 }
-@media (prefers-color-scheme: dark) {
-  :root { --fg:#e4e6ea; --muted:#9aa1ab; --bg:#121417; --card:#1a1d21; --line:#2c3036;
-    --code:#20242a; --accent:#8ea2ff; --accent-soft:#232a45; --link:#9fb1ff;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 24px rgba(0,0,0,.35); }
-  figure img { background:#fff; }
-}
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; scroll-padding-top:24px; }
 body { margin:0; background:var(--bg); color:var(--fg);
@@ -250,6 +244,7 @@ def main():
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="article">
 <meta name="theme-color" content="#3b5bdb">
+<meta name="color-scheme" content="light">
 <style>{CSS}</style>
 </head>
 <body>
