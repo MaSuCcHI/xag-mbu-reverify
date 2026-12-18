@@ -41,9 +41,9 @@ On an error-corrected quantum computer, Clifford gates such as CNOT, H and CZ ar
 
 I looked up how expensive it is:
 
-- Around 2021, when I wrote the thesis, the common understanding was that a T gate costs a few hundred times a Clifford gate. The 2017 review by Campbell et al. puts it at about that
-- But in 2019 Litinski reworked how factories are built and estimated that the factory part alone can come down to a few to about ten times a logical CNOT depending on conditions, and to about one logical CNOT in extreme settings (I didn't know this at the time...)
-- In 2024 Gidney et al. at Google proposed magic state cultivation. Reportedly a magic state now costs about one CNOT of the same reliability, and a full T gate about two CNOTs
+- Around 2021, when I wrote the thesis, the common understanding was that a T gate costs a few hundred times a Clifford gate. [The 2017 review by Campbell et al.](https://arxiv.org/abs/1612.07330) puts it at about that
+- But in 2019 [Litinski reworked how factories are built](https://arxiv.org/abs/1905.06903) and estimated that the factory part alone can come down to a few to about ten times a logical CNOT depending on conditions, and to about one logical CNOT in extreme settings (I didn't know this at the time...)
+- In 2024 Gidney et al. at Google proposed [magic state cultivation](https://arxiv.org/abs/2409.17595). Reportedly a magic state now costs about one CNOT of the same reliability, and a full T gate about two CNOTs
 
 The numbers vary a lot with how you estimate them, but T has gotten much cheaper in five years. It's still more expensive than a Clifford gate, though, so reducing T is still the baseline.
 
@@ -298,11 +298,11 @@ At least for superconducting setups, I decided there's almost no chance it wins,
 After all this, I also wondered whether the method was even new at the time, so I looked into it a bit.
 This is only as far as I could find. (It's not a proper survey.)
 
-Measuring out a whole function and fixing up the phase seems to have already been used for uncomputing table lookups in a 2019 paper by Berry, Gidney and coworkers.
+Measuring out a whole function and fixing up the phase seems to have already been used for uncomputing table lookups in [a 2019 paper by Berry, Gidney and coworkers](https://arxiv.org/abs/1902.02134).
 The thesis's "group XORs and uncompute together" is the quadratic case of that. The correction is just CZs precisely because it's quadratic, so I think it's hard to call that alone new.
 
 On the other hand, I couldn't find a paper from 2021 or earlier that evaluated, as a synthesis algorithm for XAGs, releasing each AND by measurement as soon as it's used up and reusing it to reduce qubits without increasing T.
-Meuli et al.'s 2019 work, also from EPFL, reduces qubits too, but without measurements, so T goes up. However, something effectively equivalent may already have been happening inside language toolchains, like Q#'s measurement-based AND, so I can't say for sure.
+[Meuli et al.'s 2019 work](https://arxiv.org/abs/1904.02121), also from EPFL, reduces qubits too, but without measurements, so T goes up. However, something effectively equivalent may already have been happening inside language toolchains, like Q#'s measurement-based AND, so I can't say for sure.
 
 If T is now down to about two CNOTs, I did briefly wonder whether this research is meaningless now.
 My take:
