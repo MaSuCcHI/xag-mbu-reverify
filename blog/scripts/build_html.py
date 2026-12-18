@@ -5,7 +5,7 @@ Dependency-free: handles the subset of Markdown used in the article
 (headings, paragraphs, lists, tables, fenced code, images, links,
 bold, inline code, raw HTML lines such as <details>).
 
-Usage: python3 build_html.py <article.md> <out_dir> <images_dir>
+Usage: python3 build_html.py <article.md> <out_dir> <images_dir> [ja|en]
 """
 import html
 import re
@@ -99,6 +99,16 @@ footer { border-top:1px solid var(--line); color:var(--muted); font-size:.86em; 
   opacity:0; pointer-events:none; transition:opacity .2s; }
 #top.on { opacity:1; pointer-events:auto; }
 """
+
+
+LABELS = {
+    "ja": dict(cpm=600, toc="目次", read="約{}分で読めます", top="ページの先頭へ",
+               foot="コードと元データ：", other="English", other_href="../",
+               desc="2021年の卒業論文（XAGベースの量子回路合成で補助量子ビットを減らす手法）を、5年後にLLMと再検証した記録です。"),
+    "en": dict(cpm=1100, toc="CONTENTS", read="{} min read", top="Back to top",
+               foot="Code and raw data: ", other="日本語", other_href="ja/",
+               desc="Re-checking my 2021 undergrad thesis on cutting ancilla qubits in XAG-based quantum circuit synthesis, five years later, with an LLM."),
+}
 
 
 def inline(text):
@@ -226,15 +236,17 @@ def convert(md):
 
 def main():
     src, out_dir, img_dir = map(Path, sys.argv[1:4])
+    lang = sys.argv[4] if len(sys.argv) > 4 else "ja"
+    L = LABELS[lang]
     title, toc, body = convert(src.read_text(encoding="utf-8"))
     body = body.replace('src="../images/', 'src="images/')
     chars = len(re.sub(r"<[^>]+>", "", body))
-    minutes = max(1, round(chars / 600))
-    toc_html = '<nav class="toc"><div class="ttl">CONTENTS</div><ol>' + "".join(
+    minutes = max(1, round(chars / L["cpm"]))
+    toc_html = '<nav class="toc"><div class="ttl">{L["toc"]}</div><ol>' + "".join(
         f'<li><a href="#{a}">{inline(t)}</a></li>' for a, t in toc) + "</ol></nav>"
-    desc = "2021年の卒業論文（XAGベースの量子回路合成で補助量子ビットを減らす手法）を、5年後にLLMと再検証した記録です。"
+    desc = L["desc"]
     page = f"""<!DOCTYPE html>
-<html lang="ja">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -253,8 +265,8 @@ def main():
   <div class="eyebrow">QUANTUM CIRCUIT SYNTHESIS</div>
   <h1>{inline(title)}</h1>
   <p class="lead">{desc}</p>
-  <div class="meta"><span>MaSuCcHI</span><span>約{minutes}分で読めます</span>
-    <a href="https://github.com/MaSuCcHI/xag-mbu-reverify">GitHub リポジトリ</a></div>
+  <div class="meta"><span>MaSuCcHI</span><span>{L["read"].format(minutes)}</span>
+    <a href="https://github.com/MaSuCcHI/xag-mbu-reverify">GitHub</a><a href="{L["other_href"]}">{L["other"]}</a></div>
 </header>
 <div class="layout">
 {toc_html}
@@ -262,8 +274,8 @@ def main():
 {body}
 </article>
 </div>
-<footer>コードと元データ：<a href="https://github.com/MaSuCcHI/xag-mbu-reverify">github.com/MaSuCcHI/xag-mbu-reverify</a></footer>
-<button id="top" aria-label="ページの先頭へ">↑</button>
+<footer>{L["foot"]}<a href="https://github.com/MaSuCcHI/xag-mbu-reverify">github.com/MaSuCcHI/xag-mbu-reverify</a></footer>
+<button id="top" aria-label="{L["top"]}">↑</button>
 <div class="zoom" id="zoom"><img alt=""></div>
 <script>
 (() => {{

@@ -4,8 +4,11 @@ Re-verification of my 2021 undergraduate thesis on reducing ancilla qubits in
 XAG-based quantum circuit synthesis with measurement-based uncomputation (MBU),
 redone five years later with the help of an LLM.
 
-- Article (Japanese): [`blog/ja/article.md`](blog/ja/article.md) (HTML: `docs/ja/`, built with `python3 blog/scripts/build_html.py blog/ja/article.md docs/ja blog/images`)
-- Article (English): coming soon
+- Article (English): [`blog/en/article.md`](blog/en/article.md)
+- Article (Japanese): [`blog/ja/article.md`](blog/ja/article.md)
+- HTML is built into `docs/` (English) and `docs/ja/` (Japanese):
+  `python3 blog/scripts/build_html.py blog/en/article.md docs blog/images en`
+  `python3 blog/scripts/build_html.py blog/ja/article.md docs/ja blog/images ja`
 
 ## Layout
 
