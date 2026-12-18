@@ -20,6 +20,9 @@ A note on language: I'm Japanese and this post was originally written in Japanes
 ## What the thesis did
 First, a quick summary of what the thesis was about.
 
+Quite a few quantum algorithms use classical logic as a building block. Shor's factoring algorithm is mostly multiplication and modular reduction, Grover's search needs a circuit (an oracle) that checks whether an input satisfies some condition, and simulations in quantum chemistry and elsewhere sometimes compute functions like sin or sqrt to decide rotation angles.
+These computations have to run on inputs that are in superposition, so you can't hand them off to a normal CPU. They have to be built as quantum circuits.
+
 When you run classical logic (say, a circuit that approximates sin) on a quantum computer, the circuit has to be reversible. Reversible means you can uniquely recover the inputs from the outputs.
 A classical AND doesn't let you tell what the inputs were when the output is 0, so you can't use it as is. In a quantum circuit you keep the inputs as they are and write the result of the AND to a separate qubit. The qubits that hold these results are the ancilla qubits.
 
