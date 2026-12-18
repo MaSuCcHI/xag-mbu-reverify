@@ -14,39 +14,96 @@ import sys
 from pathlib import Path
 
 CSS = """
-:root { --fg:#222; --muted:#666; --bg:#fff; --line:#e3e3e3; --code:#f6f8fa; --link:#0b62c4; }
+:root {
+  --fg:#1f2328; --muted:#6a737d; --bg:#fbfaf7; --card:#ffffff; --line:#e6e2da;
+  --code:#f3f1ec; --accent:#3b5bdb; --accent-soft:#e8ecfd; --link:#2f4fc7;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 24px rgba(0,0,0,.06);
+}
 @media (prefers-color-scheme: dark) {
-  :root { --fg:#e6e6e6; --muted:#9a9a9a; --bg:#16181b; --line:#33373c; --code:#202328; --link:#6cb2ff; }
-  img[src$=".svg"], img[src$=".png"] { background:#fff; border-radius:6px; padding:6px; }
+  :root { --fg:#e4e6ea; --muted:#9aa1ab; --bg:#121417; --card:#1a1d21; --line:#2c3036;
+    --code:#20242a; --accent:#8ea2ff; --accent-soft:#232a45; --link:#9fb1ff;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 24px rgba(0,0,0,.35); }
+  figure img { background:#fff; }
 }
 * { box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:24px; }
 body { margin:0; background:var(--bg); color:var(--fg);
-  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;
-  line-height:1.85; font-size:17px; }
-main { max-width:760px; margin:0 auto; padding:48px 20px 96px; }
-h1 { font-size:2em; line-height:1.35; margin:0 0 8px; }
-.meta { color:var(--muted); font-size:.9em; margin-bottom:40px; }
-h2 { font-size:1.45em; margin:56px 0 16px; padding-bottom:6px; border-bottom:1px solid var(--line); }
-h3 { font-size:1.2em; margin:36px 0 12px; }
-p, ul, ol, table, pre, details, figure { margin:0 0 20px; }
-ul, ol { padding-left:1.5em; } li { margin:4px 0; }
-a { color:var(--link); }
-code { font-family:SFMono-Regular,Consolas,"Liberation Mono",monospace; font-size:.88em;
-  background:var(--code); padding:1px 5px; border-radius:4px; }
-pre { background:var(--code); padding:14px 16px; border-radius:8px; overflow-x:auto; line-height:1.5; }
-pre code { background:none; padding:0; font-size:.85em; }
-table { border-collapse:collapse; width:100%; font-size:.92em; display:block; overflow-x:auto; }
-th, td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; }
-th { background:var(--code); }
-figure { text-align:center; }
-figure img { max-width:100%; height:auto; }
-figcaption { color:var(--muted); font-size:.88em; margin-top:6px; }
-details { border:1px solid var(--line); border-radius:8px; padding:10px 16px; }
-details[open] summary { margin-bottom:12px; }
-summary { cursor:pointer; font-weight:600; }
-nav.toc { border:1px solid var(--line); border-radius:8px; padding:12px 20px; margin-bottom:40px; font-size:.92em; }
-nav.toc ol { margin:6px 0 0; }
-footer { color:var(--muted); font-size:.85em; margin-top:64px; border-top:1px solid var(--line); padding-top:16px; }
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,system-ui,sans-serif;
+  line-height:1.9; font-size:16.5px; letter-spacing:.02em; -webkit-font-smoothing:antialiased; }
+#progress { position:fixed; top:0; left:0; height:3px; width:0; background:var(--accent); z-index:10; transition:width .1s; }
+
+.hero { padding:88px 24px 56px; text-align:center; border-bottom:1px solid var(--line);
+  background:radial-gradient(1200px 400px at 50% -100px, var(--accent-soft), transparent); }
+.hero .eyebrow { display:inline-block; font-size:.78em; letter-spacing:.12em; color:var(--accent);
+  border:1px solid var(--accent); border-radius:999px; padding:2px 12px; margin-bottom:20px; }
+.hero h1 { font-size:clamp(1.7em,4.2vw,2.6em); line-height:1.35; margin:0 auto 16px; max-width:820px; font-weight:800; }
+.hero .lead { color:var(--muted); max-width:640px; margin:0 auto 24px; font-size:.98em; }
+.hero .meta { display:flex; gap:18px; justify-content:center; flex-wrap:wrap; color:var(--muted); font-size:.86em; }
+.hero .meta a { color:inherit; }
+
+.layout { display:grid; grid-template-columns:minmax(0,1fr); max-width:1180px; margin:0 auto; padding:0 20px; gap:56px; }
+@media (min-width:1100px) { .layout { grid-template-columns:240px minmax(0,760px); justify-content:center; } }
+article { padding:40px 0 96px; min-width:0; }
+
+nav.toc { font-size:.86em; line-height:1.6; }
+nav.toc .ttl { font-weight:700; letter-spacing:.1em; color:var(--muted); font-size:.82em; margin-bottom:10px; }
+nav.toc ol { list-style:none; margin:0; padding:0; counter-reset:t; }
+nav.toc li { counter-increment:t; margin:0; }
+nav.toc a { display:block; padding:6px 10px 6px 12px; color:var(--muted); text-decoration:none;
+  border-left:2px solid var(--line); }
+nav.toc a::before { content:counter(t) ". "; opacity:.6; }
+nav.toc a:hover { color:var(--fg); }
+nav.toc a.active { color:var(--accent); border-left-color:var(--accent); font-weight:600; }
+@media (min-width:1100px) { nav.toc { position:sticky; top:32px; align-self:start; margin-top:48px;
+  max-height:calc(100vh - 64px); overflow:auto; } }
+@media (max-width:1099px) { nav.toc { background:var(--card); border:1px solid var(--line); border-radius:12px;
+  padding:16px 18px; margin-top:32px; box-shadow:var(--shadow); } }
+
+article { counter-reset:h2; }
+h2 { counter-increment:h2; font-size:1.5em; line-height:1.45; margin:72px 0 20px; font-weight:800;
+  display:flex; gap:12px; align-items:baseline; }
+h2::before { content:counter(h2, decimal-leading-zero); font-size:.62em; color:var(--accent);
+  background:var(--accent-soft); border-radius:6px; padding:2px 8px; flex:none; transform:translateY(-3px); }
+h3 { font-size:1.15em; margin:44px 0 12px; padding-left:12px; border-left:4px solid var(--accent); line-height:1.5; }
+p, ul, ol, pre, details, figure, .table { margin:0 0 22px; }
+ul, ol { padding-left:1.4em; } li { margin:6px 0; } li::marker { color:var(--accent); }
+a { color:var(--link); text-decoration-thickness:1px; text-underline-offset:3px; }
+strong { background:linear-gradient(transparent 62%, var(--accent-soft) 62%); }
+
+code { font-family:"JetBrains Mono",SFMono-Regular,Consolas,"Liberation Mono",monospace; font-size:.86em;
+  background:var(--code); padding:2px 6px; border-radius:5px; }
+pre { background:#1e2128; color:#e6e8ee; padding:16px 18px; border-radius:12px; overflow-x:auto; line-height:1.6;
+  box-shadow:var(--shadow); }
+pre code { background:none; padding:0; color:inherit; font-size:.84em; }
+pre code.language-text { white-space:pre; }
+
+.table { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--card); box-shadow:var(--shadow); }
+table { border-collapse:collapse; width:100%; font-size:.9em; line-height:1.65; }
+th, td { padding:10px 14px; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); }
+th { background:var(--code); font-weight:700; white-space:nowrap; }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:hover td { background:var(--accent-soft); }
+
+figure { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; text-align:center;
+  box-shadow:var(--shadow); }
+figure img { max-width:100%; height:auto; border-radius:6px; cursor:zoom-in; }
+figcaption { color:var(--muted); font-size:.84em; margin-top:10px; }
+.zoom { position:fixed; inset:0; background:rgba(0,0,0,.8); display:none; align-items:center; justify-content:center;
+  z-index:20; cursor:zoom-out; padding:24px; }
+.zoom.on { display:flex; } .zoom img { max-width:100%; max-height:100%; background:#fff; border-radius:8px; padding:12px; }
+
+details { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 20px; box-shadow:var(--shadow); }
+summary { cursor:pointer; font-weight:700; color:var(--accent); list-style:none; }
+summary::-webkit-details-marker { display:none; }
+summary::before { content:"▸"; display:inline-block; margin-right:8px; transition:transform .2s; }
+details[open] summary::before { transform:rotate(90deg); }
+details[open] summary { margin-bottom:14px; }
+
+footer { border-top:1px solid var(--line); color:var(--muted); font-size:.86em; text-align:center; padding:32px 20px 48px; }
+#top { position:fixed; right:20px; bottom:20px; width:44px; height:44px; border-radius:50%; border:1px solid var(--line);
+  background:var(--card); color:var(--fg); box-shadow:var(--shadow); font-size:18px; cursor:pointer;
+  opacity:0; pointer-events:none; transition:opacity .2s; }
+#top.on { opacity:1; pointer-events:auto; }
 """
 
 
@@ -139,7 +196,7 @@ def convert(md):
             t = ["<table><thead><tr>" + "".join(f"<th>{inline(c)}</th>" for c in head) + "</tr></thead><tbody>"]
             for r in body:
                 t.append("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>")
-            out.append("\n".join(t) + "</tbody></table>")
+            out.append('<div class="table">' + "\n".join(t) + "</tbody></table></div>")
             continue
         m = re.match(r"^(\s*)([-*]|\d+\.)\s+(.*)$", line)
         if m:
@@ -177,27 +234,64 @@ def main():
     src, out_dir, img_dir = map(Path, sys.argv[1:4])
     title, toc, body = convert(src.read_text(encoding="utf-8"))
     body = body.replace('src="../images/', 'src="images/')
-    toc_html = "<nav class=\"toc\"><strong>目次</strong><ol>" + "".join(
+    chars = len(re.sub(r"<[^>]+>", "", body))
+    minutes = max(1, round(chars / 600))
+    toc_html = '<nav class="toc"><div class="ttl">CONTENTS</div><ol>' + "".join(
         f'<li><a href="#{a}">{inline(t)}</a></li>' for a, t in toc) + "</ol></nav>"
+    desc = "2021年の卒業論文（XAGベースの量子回路合成で補助量子ビットを減らす手法）を、5年後にLLMと再検証した記録です。"
     page = f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
-<meta name="description" content="2021年の卒業論文（XAGベースの量子回路合成で補助量子ビットを減らす手法）を、5年後にLLMと再検証した記録です。">
+<meta name="description" content="{desc}">
 <meta property="og:title" content="{html.escape(title)}">
+<meta property="og:description" content="{desc}">
 <meta property="og:type" content="article">
+<meta name="theme-color" content="#3b5bdb">
 <style>{CSS}</style>
 </head>
 <body>
-<main>
-<h1>{inline(title)}</h1>
-<div class="meta">MaSuCcHI ・ <a href="https://github.com/MaSuCcHI/xag-mbu-reverify">GitHub リポジトリ</a></div>
+<div id="progress"></div>
+<header class="hero">
+  <div class="eyebrow">QUANTUM CIRCUIT SYNTHESIS</div>
+  <h1>{inline(title)}</h1>
+  <p class="lead">{desc}</p>
+  <div class="meta"><span>MaSuCcHI</span><span>約{minutes}分で読めます</span>
+    <a href="https://github.com/MaSuCcHI/xag-mbu-reverify">GitHub リポジトリ</a></div>
+</header>
+<div class="layout">
 {toc_html}
+<article>
 {body}
+</article>
+</div>
 <footer>コードと元データ：<a href="https://github.com/MaSuCcHI/xag-mbu-reverify">github.com/MaSuCcHI/xag-mbu-reverify</a></footer>
-</main>
+<button id="top" aria-label="ページの先頭へ">↑</button>
+<div class="zoom" id="zoom"><img alt=""></div>
+<script>
+(() => {{
+  const bar = document.getElementById("progress"), top = document.getElementById("top");
+  const onScroll = () => {{
+    const h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? h.scrollTop / max * 100 : 0) + "%";
+    top.classList.toggle("on", h.scrollTop > 600);
+  }};
+  addEventListener("scroll", onScroll, {{ passive: true }}); onScroll();
+  top.onclick = () => scrollTo({{ top: 0 }});
+  const links = [...document.querySelectorAll("nav.toc a")];
+  const io = new IntersectionObserver(es => es.forEach(e => {{
+    if (!e.isIntersecting) return;
+    links.forEach(a => a.classList.toggle("active", a.hash === "#" + e.target.id));
+  }}), {{ rootMargin: "0px 0px -75% 0px" }});
+  document.querySelectorAll("article h2").forEach(h => io.observe(h));
+  const z = document.getElementById("zoom"), zi = z.querySelector("img");
+  document.querySelectorAll("figure img").forEach(i => i.onclick = () => {{ zi.src = i.src; z.classList.add("on"); }});
+  z.onclick = () => z.classList.remove("on");
+  addEventListener("keydown", e => {{ if (e.key === "Escape") z.classList.remove("on"); }});
+}})();
+</script>
 </body>
 </html>
 """
