@@ -1,0 +1,25 @@
+#分解が完璧でない，出力はきちんと出ている．
+
+sin_size_2018.blif_untilsat.v_complete.v
+従来  qubits:2650 T-count:10412 T-depth:673
+提案  qubits:2591 T-count:10396 T-depth:666
+
+AES-non-expanded.v_complete.v
+従来  qubits:7184 T-count:27200 T-depth:2005
+提案  qubits:7184 T-count:27200 T-depth:2382
+
+log2_size_2018.blif_untilsat.v_complete.v
+従来  qubits:10977 T-count:43652 T-depth:4143
+提案  qubits:10702 T-count:43652 T-depth:4348
+
+AES-expanded.v_complete.v
+従来  qubits:7104 T-count:21760 T-depth:976
+提案  qubits:7104 T-count:21760 T-depth:410
+
+multiplier_size_2017.blif_untilsat.v_complete.v
+従来  qubits:7907 T-count:30612 T-depth:1134
+提案  qubits:7882 T-count:30592 T-depth:1260
+
+mult_32x32_untilsat.v_complete.v
+従来  qubits:1816 T-count:6756 T-depth:349
+提案  qubits:1816 T-count:6756 T-depth:395

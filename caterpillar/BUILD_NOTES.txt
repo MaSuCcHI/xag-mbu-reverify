@@ -1,0 +1,13 @@
+# Build & Run Notes (without CMake)
+
+## Compile caterpillar_eval
+g++ -std=c++17 -O2 -DDISABLE_NAUTY -DFMT_HEADER_ONLY \
+  -Iinclude -Ilib/mockturtle -Ilib/tweedledum -Ilib/kitty \
+  -Ilib/fmt -Ilib/lorina -Ilib/rang -Ilib/json -Ilib/percy -Ilib/easy -Ilib/z3 \
+  tools/eval_cli/main.cpp -o build/tools/eval_cli/caterpillar_eval
+
+## Run batch evaluation (71 benchmarks)
+./build/tools/eval_cli/caterpillar_eval \
+  --batch benchmarks/manifest.json \
+  --policy policies/hybrid_pol.json \
+  --output results/hybrid_gatekeeper_eval.json

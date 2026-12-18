@@ -1,0 +1,10 @@
+round 1 step 1: 4257 -> 4257 ANDs (kept)
+round 1 step 2: 4257 -> 4073 ANDs (kept)
+round 1 step 16: rejected
+round 1 step 8: rejected
+round 1 step 4: 4073 -> 4072 ANDs (kept)
+round 2 step 1: 4072 -> 4072 ANDs (kept)
+round 2 step 2: 4072 -> 4072 ANDs (kept)
+round 2 step 16: rejected
+round 2 step 8: rejected
+round 2 step 4: 4072 -> 4072 ANDs (kept)

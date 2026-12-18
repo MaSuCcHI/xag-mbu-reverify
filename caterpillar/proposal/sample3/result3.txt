@@ -1,0 +1,65 @@
+#分解，出力が完璧
+
+comparator_32bit_unsigned_lteq_untilsat.v_complete.v
+従来  qubits:156 T-count:368 T-depth:20
+提案  qubits:155 T-count:368 T-depth:22
+
+comparator_32bit_signed_lt_untilsat.v_complete.v
+従来  qubits:156 T-count:368 T-depth:21
+提案  qubits:155 T-count:368 T-depth:21
+
+i2c_size_2018.blif_untilsat.v_complete.v
+従来  qubits:727 T-count:2228 T-depth:79
+提案  qubits:289 T-count:1908 T-depth:154
+
+comparator_32bit_unsigned_lt_untilsat.v_complete.v
+従来  qubits:156 T-count:368 T-depth:21
+提案  qubits:155 T-count:368 T-depth:21
+
+priority_size_2018.blif_untilsat.v_complete.v
+従来  qubits:454 T-count:1292 T-depth:129
+提案  qubits:305 T-count:1276 T-depth:142
+
+router_size_2018.blif.v_complete.v
+従来  qubits:154 T-count:372 T-depth:14
+提案  qubits:150 T-count:372 T-depth:22
+
+cavlc_size_2018.blif_untilsat.v_complete.v
+従来  qubits:405 T-count:1576 T-depth:110
+提案  qubits:145 T-count:1512 T-depth:81
+
+arbiter_size_2018.blif.v_complete.v
+従来  qubits:1437 T-count:4696 T-depth:83
+提案  qubits:806 T-count:4696 T-depth:315
+
+max_size_2017.blif_untilsat.v_complete.v
+従来  qubits:1531 T-count:3560 T-depth:506
+提案  qubits:1397 T-count:3560 T-depth:629
+
+adder_32bit_untilsat.v_complete.v
+従来  qubits:129 T-count:128 T-depth:33
+提案  qubits:129 T-count:128 T-depth:33
+
+dec_size_2018.blif.v_complete.v
+従来  qubits:336 T-count:1312 T-depth:36
+提案  qubits:270 T-count:1312 T-depth:123
+
+adder_size_2016.blif_untilsat.v_complete.v
+従来  qubits:513 T-count:512 T-depth:129
+提案  qubits:513 T-count:512 T-depth:129
+
+bar_size_2015.blif_untilsat.v_complete.v
+従来  qubits:1095 T-count:3328 T-depth:165
+提案  qubits:764 T-count:3260 T-depth:286
+
+int2float_size_2018.blif_untilsat.v_complete.v
+従来  qubits:98 T-count:340 T-depth:38
+提案  qubits:51 T-count:324 T-depth:31
+
+adder_64bit_untilsat.v_complete.v
+従来  qubits:257 T-count:256 T-depth:65
+提案  qubits:257 T-count:256 T-depth:65
+
+comparator_32bit_signed_lteq_untilsat.v_complete.v
+従来  qubits:156 T-count:368 T-depth:20
+提案  qubits:155 T-count:368 T-depth:22

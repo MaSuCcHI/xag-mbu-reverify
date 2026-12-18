@@ -1,0 +1,5 @@
+add_executable(caterpillar_eval main.cpp)
+target_link_libraries(caterpillar_eval PRIVATE caterpillar json)
+
+add_executable(generate_benchmarks generate_benchmarks.cpp)
+target_link_libraries(generate_benchmarks PRIVATE caterpillar json)
