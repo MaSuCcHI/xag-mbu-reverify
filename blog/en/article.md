@@ -371,6 +371,8 @@ If I'd had an LLM like today's back then, I think even undergrad me could have g
 
 For undergrad and master's theses these days, implementing and verifying things must be much easier thanks to LLMs. But finding interesting ideas and topics probably got harder. I wonder what labs are like now.
 
+Finally, thanks to my thesis advisor and everyone in the lab back then for all the advice and discussions. Five years later, I finally got to check my answers.
+
 I'm sure there are plenty of mistakes and gaps in my explanations, so if anything bothers you, feel free to open an issue on the GitHub repo.
 
 That's all. Thanks for reading!
