@@ -5,7 +5,7 @@ Hi, it's been a while.
 
 I got married last year, and this December I gave my wife a Lindt chocolate advent calendar. She turned out to be picky about the flavors, so I'm eating about half of it myself lol
 
-This time I dug up the undergraduate thesis I submitted in 2021. I went back over it with an LLM, and the idea I thought was the main one back then turned out to matter much less than I believed. So I'm writing it up here as a kind of memorial for the thesis.
+This time I dug up the undergraduate thesis I submitted in 2021. I went back over it with an LLM (a large language model, the kind of AI behind ChatGPT and Claude), and the idea I thought was the main one back then turned out to matter much less than I believed. So I'm writing it up here as a kind of memorial for the thesis.
 
 The thesis was about reducing the number of ancilla qubits in quantum circuits without increasing the number of T gates, and its results table says "up to about 60% fewer ancillas."
 But I always had a nagging feeling that the code had bugs in it.

@@ -107,7 +107,7 @@ LABELS = {
                desc="2021年の卒業論文（XAGベースの量子回路合成で補助量子ビットを減らす手法）を、5年後にLLMと再検証した記録です。"),
     "en": dict(cpm=1100, toc="CONTENTS", read="{} min read", top="Back to top",
                foot="Code and raw data: ", other="日本語", other_href="ja/",
-               desc="Re-checking my 2021 undergrad thesis on cutting ancilla qubits in XAG-based quantum circuit synthesis, five years later, with an LLM."),
+               desc="Re-checking my 2021 undergrad thesis on cutting ancilla qubits in XAG-based quantum circuit synthesis, five years later, with help from an AI (a large language model)."),
 }
 
 
