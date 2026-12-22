@@ -6,9 +6,10 @@ redone five years later with the help of an LLM.
 
 - Article (English): [`blog/en/article.md`](blog/en/article.md)
 - Article (Japanese): [`blog/ja/article.md`](blog/ja/article.md)
-- HTML is built into `docs/` (English) and `docs/ja/` (Japanese):
-  `python3 blog/scripts/build_html.py blog/en/article.md docs blog/images en`
-  `python3 blog/scripts/build_html.py blog/ja/article.md docs/ja blog/images ja`
+- Published at https://blog.kmidel.com/xag-mbu-reverify/ (Japanese: `/ja/`)
+- Build the HTML into `site/` and copy it into the blog repo:
+  `blog/scripts/publish.sh [path/to/blog-repo]`
+  (uses `blog/scripts/build_html.py`; `docs/` only redirects the old github.io URL)
 
 ## Layout
 
