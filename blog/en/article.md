@@ -1,4 +1,4 @@
-# I re-checked my undergrad thesis from five years ago with AI
+# I re-checked my 2021 quantum circuit synthesis thesis with an LLM
 
 ## Intro
 Hi, it's been a while.
