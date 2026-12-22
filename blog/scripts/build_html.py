@@ -249,6 +249,8 @@ def main():
 <html lang="{lang}">
 <head>
 <meta charset="utf-8">
+<script>window.dataLayer=window.dataLayer||[];window.dataLayer.push({{'gtm.start':new Date().getTime(),event:'gtm.js'}});function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PF855PN4"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{desc}">
